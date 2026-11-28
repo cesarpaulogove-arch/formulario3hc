@@ -45,6 +45,7 @@ function listaOpcional(value: unknown): string[] | undefined {
 }
 
 interface PrioridadeEstrategica {
+  [key: string]: string;
   prioridade: string;
   areaIntervencao: string;
 }
