@@ -1,74 +1,112 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import crypto from "crypto";
+import crypto from "node:crypto";
 
-const PRIVATE_EMAIL =
-  process.env.PRIVATE_EMAIL || "";
+import {
+  criarSessaoPrivada,
+  COOKIE_NAME,
+  PRIVATE_COOKIE_OPTIONS,
+} from "@/lib/private-auth";
 
-const PRIVATE_PASSWORD =
-  process.env.PRIVATE_PASSWORD || "";
+const PRIVATE_EMAIL = process.env.PRIVATE_EMAIL || "";
+const PRIVATE_PASSWORD = process.env.PRIVATE_PASSWORD || "";
 
-function safeCompare(
-  a: string,
-  b: string
-) {
-  const aBuffer = Buffer.from(a);
-  const bBuffer = Buffer.from(b);
+export const runtime = "nodejs";
 
-  if (aBuffer.length !== bBuffer.length) {
+function safeCompare(a: string, b: string): boolean {
+  const bufferA = Buffer.from(a, "utf8");
+  const bufferB = Buffer.from(b, "utf8");
+
+  if (bufferA.length !== bufferB.length) {
     return false;
   }
 
-  return crypto.timingSafeEqual(
-    aBuffer,
-    bBuffer
-  );
+  return crypto.timingSafeEqual(bufferA, bufferB);
 }
 
-export async function POST(
-  request: NextRequest
-) {
+export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    if (!PRIVATE_EMAIL || !PRIVATE_PASSWORD) {
+      console.error(
+        "PRIVATE_EMAIL ou PRIVATE_PASSWORD não configurados."
+      );
 
-    const email =
-      String(body?.email || "")
-        .trim()
-        .toLowerCase();
-
-    const senha =
-      String(body?.senha || "");
-
-    if (!email || !senha) {
       return NextResponse.json(
         {
-          error:
-            "Informe o e-mail e a palavra-passe.",
+          success: false,
+          error: "Autenticação não configurada no servidor.",
+        },
+        { status: 500 }
+      );
+    }
+
+    let body: {
+      email?: unknown;
+      senha?: unknown;
+    };
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Pedido inválido.",
         },
         { status: 400 }
       );
     }
 
-    const emailValido =
-      email ===
-      PRIVATE_EMAIL.trim().toLowerCase();
-
-    const senhaValida =
-      PRIVATE_PASSWORD &&
-      safeCompare(
-        senha,
-        PRIVATE_PASSWORD
+    if (
+      typeof body?.email !== "string" ||
+      typeof body?.senha !== "string"
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Informe o e-mail e a palavra-passe.",
+        },
+        { status: 400 }
       );
+    }
+
+    const email = body.email.trim().toLowerCase();
+    const senha = body.senha;
+
+    if (!email || !senha) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Informe o e-mail e a palavra-passe.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const emailConfigurado = PRIVATE_EMAIL.trim().toLowerCase();
+
+    const emailValido = safeCompare(
+      email,
+      emailConfigurado
+    );
+
+    const senhaValida = safeCompare(
+      senha,
+      PRIVATE_PASSWORD
+    );
 
     if (!emailValido || !senhaValida) {
       return NextResponse.json(
         {
-          error:
-            "E-mail ou palavra-passe inválidos.",
+          success: false,
+          error: "E-mail ou palavra-passe inválidos.",
         },
         { status: 401 }
       );
     }
+
+    // Criar sessão privada assinada
+    const token = criarSessaoPrivada();
 
     const response = NextResponse.json({
       success: true,
@@ -76,31 +114,21 @@ export async function POST(
     });
 
     response.cookies.set(
-      "3hc_private_session",
-      crypto.randomBytes(32).toString("hex"),
-      {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 60 * 60 * 8,
-      }
+      COOKIE_NAME,
+      token,
+      PRIVATE_COOKIE_OPTIONS
     );
 
     return response;
   } catch (error) {
-    console.error(
-      "Erro no login privado:",
-      error
-    );
+    console.error("Erro no login privado:", error);
 
     return NextResponse.json(
       {
-        error:
-          "Erro interno de autenticação.",
+        success: false,
+        error: "Erro interno de autenticação.",
       },
       { status: 500 }
     );
   }
 }
-

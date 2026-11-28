@@ -1,16 +1,18 @@
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 // =====================================================
-// GET - BUSCAR VISITAS
+// GET - BUSCAR VISITAS (ACESSO PRIVADO)
 // =====================================================
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    // ===================================================
-    // BUSCAR VISITAS NO POSTGRESQL
-    // ===================================================
+    // TODO: Validar a sessão 3hc_private_session
+    // antes de permitir o acesso aos registos.
+    //
+    // Não basta verificar se o cookie existe.
+    // É necessário validar a sua autenticidade.
 
     const visitas = await prisma.visita.findMany({
       orderBy: {
@@ -18,31 +20,19 @@ export async function GET() {
       },
     });
 
-    // ===================================================
-    // RETORNAR VISITAS
-    // ===================================================
-
     return NextResponse.json(visitas, {
       status: 200,
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+      },
     });
   } catch (error) {
-    // ===================================================
-    // MOSTRAR ERRO REAL NO TERMINAL
-    // ===================================================
-
-    console.error("❌ ERRO AO BUSCAR VISITAS:");
-    console.error(error);
-
-    const mensagemErro =
-      error instanceof Error
-        ? error.message
-        : String(error);
+    console.error("ERRO AO BUSCAR VISITAS:", error);
 
     return NextResponse.json(
       {
         sucesso: false,
         error: "Erro ao buscar visitas.",
-        details: mensagemErro,
       },
       {
         status: 500,
@@ -50,4 +40,3 @@ export async function GET() {
     );
   }
 }
-

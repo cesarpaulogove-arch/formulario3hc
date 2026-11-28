@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -14,16 +15,18 @@ export default function FormularioSucesso({
 }: Props) {
   const content = {
     pt: {
-      titulo: "Obrigado pela visita!",
+      titulo: "Respostas submetidas com sucesso!",
       descricao:
-        "As suas respostas vão ajudar a 3HC Soluções Inteligentes a compreender melhor as necessidades das organizações e a desenvolver soluções alinhadas às necessidades tecnológicas, sociais, energéticas e sustentáveis do mercado moçambicano.",
+        "Agradecemos a sua participação no Inquérito Corporativo de Diagnóstico Estratégico do Município da Vila de Namaacha. As informações partilhadas contribuirão para identificar desafios, definir prioridades e apoiar a elaboração de propostas e projectos estratégicos para o desenvolvimento do Município.",
+      entidade: "3HC Soluções Inteligentes",
       novo: "Novo Preenchimento",
     },
 
     en: {
-      titulo: "Thank you for your visit!",
+      titulo: "Responses submitted successfully!",
       descricao:
-        "Your responses will help 3HC Smart Solutions better understand organizations' needs and develop solutions aligned with the technological, social, energy and sustainability needs of the Mozambican market.",
+        "Thank you for participating in the Corporate Strategic Diagnostic Survey of the Municipality of Vila de Namaacha. The information provided will help identify challenges, define priorities and support the development of strategic proposals and projects for the Municipality's development.",
+      entidade: "3HC Smart Solutions",
       novo: "New Submission",
     },
   };
@@ -32,14 +35,11 @@ export default function FormularioSucesso({
 
   return (
     <main className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
-
       <div className="max-w-md w-full bg-white rounded-3xl shadow-2xl p-8 text-center border border-emerald-500/20">
 
-        <CheckCircle2
-          className="w-16 h-16 text-emerald-600 mx-auto mb-4 animate-bounce"
-        />
+        <CheckCircle2 className="w-16 h-16 text-emerald-600 mx-auto mb-4" />
 
-        <h2 className="text-2xl font-bold text-slate-900 mb-2">
+        <h2 className="text-2xl font-bold text-slate-900 mb-3">
           {t.titulo}
         </h2>
 
@@ -47,7 +47,14 @@ export default function FormularioSucesso({
           {t.descricao}
         </p>
 
+        <div className="border-t border-slate-200 pt-4 mb-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            {t.entidade}
+          </p>
+        </div>
+
         <button
+          type="button"
           onClick={onReset}
           className="
             w-full
@@ -60,13 +67,14 @@ export default function FormularioSucesso({
             transition
             shadow-lg
             shadow-emerald-600/20
+            focus:outline-none
+            focus:ring-4
+            focus:ring-emerald-500/30
           "
         >
           {t.novo}
         </button>
-
       </div>
-
     </main>
   );
 }

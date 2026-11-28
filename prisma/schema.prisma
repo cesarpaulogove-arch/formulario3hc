@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -7,26 +6,127 @@ datasource db {
   provider = "postgresql"
 }
 
+// =====================================================
+// RESPOSTAS DO INQUÉRITO DE NAMAACHA
+// =====================================================
+
 model Formulario {
-  id                Int      @id @default(autoincrement())
-  nome              String
-  email             String?
-  telefone          String?
-  empresa           String?
-  cargo             String?
-  responsavel       String
+  id Int @id @default(autoincrement())
+
+  // IDENTIFICAÇÃO
+  nome                  String
+  instituicao           String?
+  departamento          String?
+  cargo                 String?
+  funcao                String?
+  email                 String?
+  telefone              String?
+  assinaturaResponsavel String?
+  dataPreenchimento     DateTime?
+
+  // RESPOSTAS DAS 12 SECÇÕES
+  respostas Json?
+
+  // VALIDAÇÃO PELO MUNICÍPIO
+  nomeValidador  String?
+  cargoValidador String?
+  assinatura     String?
+  dataValidacao  DateTime?
+
+  // VALIDAÇÃO PELA 3HC
+  nomeConsultor          String?
+  cargoConsultor         String?
+  assinaturaConsultor    String?
+  dataValidacaoConsultor DateTime?
+
+  // COMPATIBILIDADE COM REGISTOS ANTIGOS
+  capacidadeInstitucional String?
+  desafiosGestao          String?
+
+  areasInfraestruturas    Json?
+  outrasInfraestruturas   String?
+  projetosInfraestruturas String?
+
+  setoresEconomicos         Json?
+  outrosSetoresEconomicos   String?
+  obstaculosInvestimento    String?
+  oportunidadesInvestimento String?
+
+  desafiosOrdenamento       Json?
+  outrosDesafiosOrdenamento String?
+  intervencoesUrbanas       String?
+
+  necessidadesSociais       Json?
+  outrasNecessidadesSociais String?
+
+  areasTecnologicas    Json?
+  solucoesTecnologicas String?
+
+  desafiosRecursos      String?
+  parceriasPrioritarias Json?
+
+  prioridadesEstrategicas Json?
+  projetosEstruturantes   Json?
+  recomendacoes           String?
+
+  responsavel       String?
   primeiraImpressao String?
   areasCriticas     String?
   maiorDesafio      String?
   servicosInteresse String?
   proximoPasso      String?
   mensagem          String?
-  createdAt         DateTime @default(now())
+
+  createdAt DateTime @default(now())
+
+    // DOCUMENTOS ANEXADOS
+  documentos DocumentoFormulario[]
+
+  @@index([createdAt])
+  @@index([nome])
+  @@index([instituicao])
 }
 
+// =====================================================
+// DOCUMENTOS ANEXADOS AO INQUÉRITO
+// =====================================================
+
+model DocumentoFormulario {
+  id Int @id @default(autoincrement())
+
+  // RELAÇÃO COM O INQUÉRITO
+  formularioId Int
+  formulario   Formulario @relation( fields: [formularioId], references: [id],onDelete: Cascade)
+
+  // PERGUNTA DO INQUÉRITO À QUAL O DOCUMENTO PERTENCE
+  perguntaId String
+
+  // IDENTIFICAÇÃO DO DOCUMENTO
+  nomeOriginal   String
+  nomeArmazenado String
+  categoria      String
+  descricao      String?
+
+  // INFORMAÇÕES DO FICHEIRO
+  mimeType String
+  tamanho  Int
+
+  // LOCALIZAÇÃO NO ARMAZENAMENTO PRIVADO
+  storageKey      String @unique
+  storageProvider String
+
+  createdAt DateTime @default(now())
+
+  @@index([formularioId])
+  @@index([formularioId, perguntaId])
+  @@index([categoria])
+  @@index([createdAt])
+}
 model Visita {
   id        Int      @id @default(autoincrement())
   visitante String?
   pagina    String?
   createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
